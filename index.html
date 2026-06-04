@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-REELS</title>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            background-color: #000;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header Area */
+        .app-header {
+            padding: 10px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #000;
+            z-index: 10;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+            background-color: #1c1c1e;
+            border: none;
+            padding: 8px 12px 8px 35px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8e8e93;
+        }
+
+        /* Stories Row */
+        .stories-container {
+            display: flex;
+            gap: 15px;
+            padding: 5px 15px 10px 15px;
+            overflow-x: auto;
+            white-space: nowrap;
+            background: #000;
+            z-index: 10;
+        }
+
+        .stories-container::-webkit-scrollbar {
+            display: none;
+        }
+
+        .story-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .story-ring {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .story-ring.my-story {
+            background: #333;
+            position: relative;
+        }
+
+        .plus-icon {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: #0095f6;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 10px;
+        }
+
+        .story-pic {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background-color: #555;
+            border: 2px solid #000;
+        }
+
+        /* SCREEN 1: REELS VIEW */
+        .reels-screen {
+            flex: 1;
+            position: relative;
+            background-color: #1c1c1e;
+        }
+
+        .video-player-mock {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, #000 20%, rgba(0,0,0,0) 60%), 
+                        url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000') no-repeat center center;
+            background-size: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .side-action-bar {
+            position: absolute;
+            right: 15px;
+            bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            align-items: center;
+            z-index: 5;
+        }
+
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .action-item i {
+            font-size: 26px;
+            margin-bottom: 4px;
+            text-shadow: 0px 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .action-item span {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .reels-info-box {
+            position: absolute;
+            left: 15px;
+            bottom: 20px;
+            right: 80px;
+            z-index: 5;
+        }
+
+        .creator-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .creator-img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #555;
+            border: 2px solid #fff;
+        }
+
+        .creator-name {
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .follow-badge {
+            background-color: transparent;
+            border: 1px solid #fff;
+            padding: 3px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .video-desc {
+            font-size: 14px;
+            line-height: 1.4;
+            opacity: 0.95;
+        }
+
+        /* SCREEN 2: PROFILE VIEW */
+        .profile-screen {
+            flex: 1;
+            display: none;
+            padding: 20px 15px;
+            overflow-y: auto;
+            background-color: #000;
+        }
+
+        .profile-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .profile-main-pic {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 3px solid #1c1c1e;
+            margin-bottom: 12px;
+        }
+
+        .profile-id {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .profile-bio {
+            font-size: 13px;
+            color: #ccc;
+            max-width: 280px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        /* Dashboard Metrics */
+        .creator-dashboard {
+            width: 100%;
+            background: #1c1c1e;
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px 6px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .dash-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: #8e8e93;
+            flex: 1;
+        }
+
+        .dash-stat strong {
+            font-size: 15px;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .dash-stat i {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+        
+        .icon-posts { color: #3897f0; }
+        .icon-followers { color: #4cd964; }
+        .icon-views { color: #ffcc00; }
+        .icon-likes { color: #ff2d55; }
+
+        .profile-grid-title {
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #8e8e93;
+            margin: 20px 0 10px 0;
+            border-bottom: 1px solid #1c1c1e;
+            padding-bottom: 8px;
+        }
+
+        /* Reels Grid Layout */
+        .reels-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3px;
+        }
+
+        .grid-item {
+            aspect-ratio: 9 / 16;
+            background-color: #1c1c1e;
+            border-radius: 4px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .grid-item-views {
+            position: absolute;
+            bottom: 6px;
+            left: 6px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #fff;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            text-shadow: 0px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        /* Bottom Fixed Navigation */
+        .bottom-navigation {
+            height: 60px;
+            background-color: #000;
+            border-top: 1px solid #1c1c1e;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .nav-btn {
+            color: #8e8e93;
+            font-size: 22px;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+        }
+
+        .nav-btn.active {
+            color: #fff;
+        }
+
+        .nav-btn.active-reels {
+            border: 3px solid #4cd964;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- Header Module -->
+        <div class="app-header" id="main-header">
+            <div class="header-top">
+                <div class="logo">M-REELS</div>
+                <div style="display: flex; gap: 20px; font-size: 20px;">
+                    <i class="fa-regular fa-heart"></i>
+                    <i class="fa-regular fa-paper-plane"></i>
+                </div>
+            </div>
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" placeholder="Search ID or name...">
+            </div>
+        </div>
+
+        <!-- Horizontal Feed Stories -->
+        <div class="stories-container" id="main-stories">
+            <div class="story-card" onclick="openTab('profile')">
+                <div class="story-ring my-story">
+                    <div class="story-pic" style="background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100'); background-size:cover;"></div>
+                    <div class="plus-icon"><i class="fa-solid fa-plus"></i></div>
+                </div>
+                <span>Your story</span>
+            </div>
+            <div class="story-card" onclick="openTab('profile')">
+                <div class="story-ring">
+                    <div class="story-pic" style="background-image: url('https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100'); background-size:cover;"></div>
+                </div>
+                <span>princes_boy</span>
+            </div>
+            <div class="story-card" onclick="openTab('profile')">
+                <div class="story-ring">
+                    <div class="story-pic" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100'); background-size:cover;"></div>
+                </div>
+                <span>sofiqu_boy</span>
+            </div>
+        </div>
+
+        <!-- MAIN REELS PLAYER SCREEN -->
+        <div class="reels-screen" id="reels-tab-view">
+            <div class="video-player-mock" id="video-bg"></div>
+
+            <div class="side-action-bar">
+                <div class="action-item" onclick="likeVideo()">
+                    <i class="fa-solid fa-heart" id="main-heart" style="color: white;"></i>
+                    <span id="like-num">10.9K</span>
+                </div>
+                <div class="action-item" onclick="alert('Comment section opening...')">
+                    <i class="fa-solid fa-comment-dots"></i>
+                    <span>35</span>
+                </div>
+                <div class="action-item" onclick="alert('Reel shared successfully!')">
+                    <i class="fa-solid fa-arrow-rotate-right"></i>
+                    <span>578</span>
+                </div>
+                <div class="action-item" onclick="alert('Link copied to clipboard!')">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    <span>1,098</span>
+                </div>
+            </div>
+
+            <div class="reels-info-box">
+                <div class="creator-row">
+                    <div class="creator-img" id="creator-avatar" style="background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100'); background-size:cover;"></div>
+                    <div class="creator-name" id="display-username" onclick="openTab('profile')">manik_ali_creator</div>
+                    <button class="follow-badge" id="follow-btn" onclick="followUser()">Follow</button>
+                </div>
+                <div class="video-desc" id="display-caption">অสมৰ ধুনীয়া দৃশ্য! High Quality ৰিলছ গেম এতিয়া লাইভ। ❤️🔥 #viral #assam</div>
+            </div>
+        </div>
+
+        <!-- USER DEDICATED PROFILE OVERVIEW SCREEN -->
+        <div class="profile-screen" id="profile-tab-view">
+            <div class="profile-header">
+                <div class="profile-main-pic" id="prof-pic" style="background-image: url('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=120'); background-size:cover;"></div>
+                <div class="profile-id" id="prof-id">manik_ali_creator</div>
+                <div class="profile-bio" id="prof-bio">ডিজিটেল ক্ৰিয়েটৰ। নতুন ধাৰণাৰে এপ্লিকেচন বনাই আছোঁ। 🚀🔥</div>
+                
+                <div class="creator-dashboard">
+                    <div class="dash-stat">
+                        <i class="fa-solid fa-clapperboard icon-posts"></i>
+                        <strong id="live-posts">3</strong>
+                        <span>Posts</span>
+                    </div>
+                    <div class="dash-stat">
+                        <i class="fa-solid fa-users icon-followers"></i>
+                        <strong id="live-followers">2.1K</strong>
+                        <span>Followers</span>
+                    </div>
+                    <div class="dash-stat">
+                        <i class="fa-solid fa-eye icon-views"></i>
+                        <strong id="live-views">150K</strong>
+                        <span>Total Views</span>
+                    </div>
+                    <div class="dash-stat">
+                        <i class="fa-solid fa-heart icon-likes"></i>
+                        <strong id="live-likes">45K</strong>
+                        <span>Total Likes</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-grid-title">Reels</div>
+            
+            <div class="reels-grid">
+                <div class="grid-item" id="grid-img-1" style="background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=200');">
+                    <div class="grid-item-views"><i class="fa-solid fa-play"></i><span id="v-count-1">85K</span></div>
+                </div>
+                <div class="grid-item" id="grid-img-2" style="background-image: url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=200');">
+                    <div class="grid-item-views"><i class="fa-solid fa-play"></i><span id="v-count-2">45K</span></div>
+                </div>
+                <div class="grid-item" id="grid-img-3" style="background-image: url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=200');">
+                    <div class="grid-item-views"><i class="fa-solid fa-play"></i><span id="v-count-3">20K</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Controller Matrix -->
+        <div class="bottom-navigation">
+            <div class="nav-btn" onclick="openTab('reels')"><i class="fa-solid fa-house"></i></div>
+            <div class="nav-btn"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <div class="nav-btn active-reels" id="reels-nav-btn" onclick="openTab('reels')"><i class="fa-solid fa-clapperboard"></i></div>
+            <div class="nav-btn"><i class="fa-regular fa-message"></i></div>
+            <div class="nav-btn" id="profile-nav-btn" onclick="openTab('profile')"><i class="fa-regular fa-user"></i></div>
+        </div>
+
+    </div>
+
+    <script>
+        const dataset = {
+            "manik": {
+                username: "manik_ali_creator",
+                bio: "ডিজিটেল ক্ৰিয়েটৰ। নতুন ধাৰণাৰে এপ্লিকেচন বনাই আছোঁ। 🚀🔥",
+                caption: "অสมৰ ধুনীয়া দৃশ্য! High Quality ৰিলছ গেম এতিয়া লাইভ। ❤️🔥 #viral #assam",
+                posts: "3", followers: "2.1K", views: "150K", likes: "45K",
+                pic: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150",
+                video: "linear-gradient(to top, #000 20%, rgba(0,0,0,0) 60%), url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1000')",
+                gridViews: ["85K", "45K", "20K"]
+            },
+            "princes": {
+                username: "princes_boy_77",
+                bio: "Bike Lover 🏍️ | Stunt Rider Assamese Boy 😎",
+                caption: "নতুন বাইকৰ ৰাইডিং ষ্টাণ্ট! কোনে কোনে ভাল পালে কমেন্ট কৰক 🏍️💨",
+                posts: "3", followers: "1.2K", views: "45K", likes: "12K",
+                pic: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+                video: "linear-gradient(to top, #000 20%, rgba(0,0,0,0) 60%), url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=1000')",
+                gridViews: ["15K", "22K", "8K"]
+            },
+            "sofiqu": {
+                username: "lx_sofiqu_boy____",
+                bio: "Music is Life 🎶 | প্ৰেমৰ চহৰ গুৱাহাটী 🌸",
+                caption: "ট্ৰেণ্ডিং অসমীয়া গানৰ সৈতে নতুন ৰিলছ! অতি ধুনীয়া লাগিছে। 🎶✨",
+                posts: "3", followers: "5.8K", views: "410K", likes: "98K",
+                pic: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150",
+                video: "linear-gradient(to top, #000 20%, rgba(0,0,0,0) 60%), url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?q=80&w=1000')",
+                gridViews: ["250K", "110K", "50K"]
+            }
+        };
+
+        function openTab(tabName) {
+            const reelsScreen = document.getElementById('reels-tab-view');
+            const profileScreen = document.getElementById('profile-tab-view');
+            const mainHeader = document.getElementById('main-header');
+            const mainStories = document.getElementById('main-stories');
+            
+            const reelsBtn = document.getElementById('reels-nav-btn');
+            const profileBtn = document.getElementById('profile-nav-btn');
+
+            if(tabName === 'profile') {
+                reelsScreen.style.display = 'none';
+                mainHeader.style.display = 'none';
+                mainStories.style.display = 'none';
+                profileScreen.style.display = 'block';
+                
+                profileBtn.className = "nav-btn active";
+                reelsBtn.className = "nav-btn";
+            } else {
+                profileScreen.style.display = 'none';
+                reelsScreen.style.display = 'block';
+                mainHeader.style.display = 'flex';
+                mainStories.style.display = 'flex';
+                
+                reelsBtn.className = "nav-btn active-reels";
+                profileBtn.className = "nav-btn";
+            }
+        }
+
+        document.querySelector('.search-box input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                let query = this.value.toLowerCase().trim();
+                let found = false;
+
+                for (let key in dataset) {
+                    if (query.includes(key)) {
+                        let data = dataset[key];
+                        
+                        document.getElementById('display-username').innerText = data.username;
+                        document.getElementById('display-caption').innerText = data.caption;
+                        document.getElementById('video-bg').style.background = data.video;
+                        document.getElementById('creator-avatar').style.backgroundImage = `url('${data.pic}')`;
+
+                        document.getElementById('prof-id').innerText = data.username;
+                        document.getElementById('prof-bio').innerText = data.bio;
+                        document.getElementById('prof-pic').style.backgroundImage = `url('${data.pic}')`;
+                        document.getElementById('live-posts').innerText = data.posts;
+                        document.getElementById('live-followers').innerText = data.followers;
+                        document.getElementById('live-views').innerText = data.views;
+                        document.getElementById('live-likes').innerText = data.likes;
+
+                        document.getElementById('v-count-1').innerText = data.gridViews[0];
+                        document.getElementById('v-count-2').innerText = data.gridViews[1];
+                        document.getElementById('v-count-3').innerText = data.gridViews[2];
+
+                        const btn = document.getElementById('follow-btn');
+                        btn.innerText = "Follow";
+                        btn.style.backgroundColor = "transparent";
+                        isFollowed = false;
+
+                        found = true;
+                        alert("Account Loaded! Open Profile to view individual Reels views count.");
+                        break;
+                    }
+                }
+                if (!found) {
+                    alert("Account mismatch! Type: 'manik', 'princes' or 'sofiqu'.");
+                }
+            }
+        });
+
+        let isLiked = false;
+        function likeVideo() {
+            const heart = document.getElementById('main-heart');
+            const num = document.getElementById('like-num');
+            if(!isLiked) {
+                heart.style.color = "#ff2d55";
+                num.innerText = "11K";
+                isLiked = true;
+            } else {
+                heart.style.color = "white";
+                num.innerText = "10.9K";
+                isLiked = false;
+            }
+        }
+
+        let isFollowed = false;
+        function followUser() {
+            const btn = document.getElementById('follow-btn');
+            if(!isFollowed) {
+                btn.innerText = "Following";
+                btn.style.backgroundColor = "rgba(255,255,255,0.2)";
+                isFollowed = true;
+            } else {
+                btn.innerText = "Follow";
+                btn.style.backgroundColor = "transparent";
+                isFollowed = false;
+            }
+        }
+    </script>
+</body>
+</html>
